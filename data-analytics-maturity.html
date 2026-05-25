@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataPulse — ¿Qué tan madura es tu empresa en datos?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+/* ===== VARIABLES ===== */
+:root {
+  --purple-deep: #1a0533;
+  --purple-mid: #4b0082;
+  --purple-vivid: #7c3aed;
+  --purple-light: #a855f7;
+  --purple-glow: #c084fc;
+  --blue-deep: #0d1b4b;
+  --blue-mid: #1e40af;
+  --blue-vivid: #3b82f6;
+  --blue-light: #60a5fa;
+  --blue-soft: #bfdbfe;
+  --white: #f8f5ff;
+  --white-dim: rgba(248,245,255,0.7);
+  --glass: rgba(255,255,255,0.06);
+  --glass-border: rgba(168,85,247,0.2);
+  --text-body: #d1c4e9;
+  --accent-gold: #f59e0b;
+  --radius: 20px;
+  --radius-sm: 10px;
+}
+
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--purple-deep);
+  color: var(--white);
+  overflow-x: hidden;
+  line-height: 1.7;
+}
+
+h1,h2,h3,h4 { font-family: 'Syne', sans-serif; }
+
+/* ===== NOISE OVERLAY ===== */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 0; opacity: 0.4;
+}
+
+/* ===== MESH BACKGROUND ===== */
+.mesh-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 20%, rgba(124,58,237,0.25) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 60% at 80% 80%, rgba(30,64,175,0.3) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 60% 20%, rgba(96,165,250,0.12) 0%, transparent 50%),
+    linear-gradient(160deg, #1a0533 0%, #0d1b4b 60%, #1a0533 100%);
+}
+
+/* ===== ANIMATED ORBS ===== */
+.orb {
+  position: fixed; border-radius: 50%; filter: blur(80px);
+  pointer-events: none; z-index: 0; animation: float 8s ease-in-out infinite;
+}
+.orb-1 { width: 400px; height: 400px; background: rgba(124,58,237,0.18); top: -100px; left: -100px; animation-delay: 0s; }
+.orb-2 { width: 300px; height: 300px; background: rgba(59,130,246,0.15); bottom: 10%; right: -80px; animation-delay: 3s; }
+.orb-3 { width: 200px; height: 200px; background: rgba(168,85,247,0.12); top: 40%; left: 30%; animation-delay: 5s; }
+
+@keyframes float {
+  0%,100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-30px) scale(1.05); }
+}
+
+/* ===== LAYOUT ===== */
+.container { max-width: 1100px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+section { position: relative; z-index: 1; }
+
+/* ===== NAV ===== */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 0 24px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: rgba(26,5,51,0.75);
+  border-bottom: 1px solid var(--glass-border);
+  transition: all 0.3s;
+}
+.nav-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 64px;
+}
+.nav-logo {
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem;
+  background: linear-gradient(135deg, var(--purple-glow), var(--blue-light));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; text-decoration: none; letter-spacing: -0.5px;
+}
+.nav-links { display: flex; gap: 8px; list-style: none; }
+.nav-links a {
+  color: var(--white-dim); text-decoration: none; font-size: 0.875rem;
+  padding: 6px 14px; border-radius: 50px; transition: all 0.25s;
+  font-weight: 500;
+}
+.nav-links a:hover { color: var(--white); background: var(--glass); }
+.nav-cta {
+  background: linear-gradient(135deg, var(--purple-vivid), var(--blue-vivid));
+  color: white !important; border-radius: 50px !important;
+}
+.hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
+.hamburger span { width: 24px; height: 2px; background: var(--white); border-radius: 2px; transition: 0.3s; }
+
+/* ===== HERO ===== */
+.hero {
+  min-height: 100vh; display: flex; align-items: center;
+  padding: 120px 0 80px; text-align: center;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--glass); border: 1px solid var(--glass-border);
+  padding: 6px 16px; border-radius: 50px; font-size: 0.8rem;
+  color: var(--purple-glow); margin-bottom: 32px; backdrop-filter: blur(10px);
+  animation: pulse-border 3s ease-in-out infinite;
+}
+@keyframes pulse-border {
+  0%,100% { border-color: rgba(168,85,247,0.2); }
+  50% { border-color: rgba(168,85,247,0.6); }
+}
+.hero h1 {
+  font-size: clamp(2.8rem, 7vw, 5.5rem); font-weight: 800; line-height: 1.05;
+  letter-spacing: -2px; margin-bottom: 24px;
+}
+.hero h1 .gradient-text {
+  background: linear-gradient(135deg, var(--purple-glow) 0%, var(--blue-light) 50%, var(--purple-light) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  background-size: 200% 200%; animation: shimmer 4s ease infinite;
+}
+@keyframes shimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.hero p {
+  font-size: 1.15rem; color: var(--text-body); max-width: 620px; margin: 0 auto 40px;
+  font-weight: 300;
+}
+.hero-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.btn-primary {
+  background: linear-gradient(135deg, var(--purple-vivid), var(--blue-vivid));
+  color: white; text-decoration: none; padding: 14px 32px; border-radius: 50px;
+  font-weight: 600; font-size: 1rem; transition: all 0.3s; display: inline-flex;
+  align-items: center; gap: 8px; border: none; cursor: pointer;
+  box-shadow: 0 0 30px rgba(124,58,237,0.4);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(124,58,237,0.6); }
+.btn-secondary {
+  background: var(--glass); color: var(--white); text-decoration: none;
+  padding: 14px 32px; border-radius: 50px; font-weight: 500; font-size: 1rem;
+  border: 1px solid var(--glass-border); transition: all 0.3s; cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+.btn-secondary:hover { background: rgba(255,255,255,0.1); border-color: var(--purple-light); }
+
+/* HERO STATS */
+.hero-stats {
+  display: flex; gap: 40px; justify-content: center; margin-top: 72px;
+  flex-wrap: wrap;
+}
+.stat-item { text-align: center; }
+.stat-num {
+  font-family: 'Syne', sans-serif; font-size: 2.5rem; font-weight: 800;
+  background: linear-gradient(135deg, var(--purple-glow), var(--blue-light));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.stat-label { font-size: 0.8rem; color: var(--white-dim); text-transform: uppercase; letter-spacing: 1px; }
+.stat-divider { width: 1px; background: var(--glass-border); }
+
+/* ===== SCROLL ANIMATIONS ===== */
+.fade-in {
+  opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.fade-in.visible { opacity: 1; transform: translateY(0); }
+.fade-in-left { opacity: 0; transform: translateX(-40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.fade-in-left.visible { opacity: 1; transform: translateX(0); }
+.fade-in-right { opacity: 0; transform: translateX(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.fade-in-right.visible { opacity: 1; transform: translateX(0); }
+
+/* ===== SECTION HEADERS ===== */
+.section-tag {
+  display: inline-block; font-size: 0.75rem; font-weight: 600; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--purple-glow); background: rgba(124,58,237,0.15);
+  border: 1px solid rgba(124,58,237,0.3); padding: 4px 14px; border-radius: 50px;
+  margin-bottom: 16px;
+}
+.section-title {
+  font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 800; line-height: 1.2;
+  letter-spacing: -1px; margin-bottom: 16px;
+}
+.section-subtitle { color: var(--text-body); font-size: 1.05rem; max-width: 560px; font-weight: 300; }
+
+/* ===== CARD ===== */
+.card {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: var(--radius); padding: 32px; backdrop-filter: blur(16px);
+  transition: all 0.3s; position: relative; overflow: hidden;
+}
+.card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(168,85,247,0.6), transparent);
+}
+.card:hover { border-color: rgba(168,85,247,0.4); transform: translateY(-4px); box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+
+/* ===== SECTION: ¿QUÉ ES EL ANÁLISIS DE DATOS? ===== */
+.what-section { padding: 100px 0; }
+.what-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; margin-top: 60px; }
+.what-visual {
+  background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(59,130,246,0.1));
+  border: 1px solid var(--glass-border); border-radius: var(--radius);
+  padding: 40px; display: flex; align-items: center; justify-content: center;
+  min-height: 340px; position: relative; overflow: hidden;
+}
+.what-visual-inner { position: relative; z-index: 1; text-align: center; }
+.data-flow { display: flex; flex-direction: column; gap: 16px; }
+.data-step {
+  display: flex; align-items: center; gap: 16px;
+  background: rgba(255,255,255,0.05); border-radius: var(--radius-sm);
+  padding: 14px 20px; border: 1px solid rgba(255,255,255,0.08);
+  animation: slide-in-steps 0.5s ease forwards; opacity: 0;
+}
+.data-step:nth-child(1) { animation-delay: 0.2s; }
+.data-step:nth-child(2) { animation-delay: 0.4s; }
+.data-step:nth-child(3) { animation-delay: 0.6s; }
+.data-step:nth-child(4) { animation-delay: 0.8s; }
+@keyframes slide-in-steps {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.step-icon { font-size: 1.5rem; }
+.step-info h4 { font-size: 0.9rem; font-weight: 600; color: var(--white); }
+.step-info p { font-size: 0.75rem; color: var(--text-body); }
+.step-bar { margin-left: auto; width: 60px; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; }
+.step-bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--purple-vivid), var(--blue-vivid)); }
+
+.what-points { display: flex; flex-direction: column; gap: 20px; }
+.what-point { display: flex; gap: 16px; align-items: flex-start; }
+.what-point-icon {
+  width: 44px; height: 44px; min-width: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+  background: linear-gradient(135deg, rgba(124,58,237,0.3), rgba(59,130,246,0.2));
+  border: 1px solid rgba(124,58,237,0.3);
+}
+.what-point-text h4 { font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
+.what-point-text p { font-size: 0.875rem; color: var(--text-body); }
+
+/* ===== SECTION: MADUREZ ===== */
+.maturity-section { padding: 100px 0; }
+.maturity-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 20px; margin-top: 60px; }
+.maturity-card {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: var(--radius); padding: 28px 24px; text-align: center;
+  transition: all 0.3s; cursor: default; position: relative; overflow: hidden;
+}
+.maturity-card::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+}
+.maturity-card.level-1::after { background: #ef4444; }
+.maturity-card.level-2::after { background: #f97316; }
+.maturity-card.level-3::after { background: #eab308; }
+.maturity-card.level-4::after { background: #22c55e; }
+.maturity-card.level-5::after { background: linear-gradient(90deg, var(--purple-vivid), var(--blue-vivid)); }
+.maturity-card:hover { transform: translateY(-6px); border-color: rgba(168,85,247,0.4); }
+.maturity-level { font-size: 2.5rem; font-weight: 800; font-family: 'Syne', sans-serif; margin-bottom: 8px; }
+.maturity-name { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+.maturity-desc { font-size: 0.8rem; color: var(--text-body); }
+.maturity-card.level-1 .maturity-level { color: #ef4444; }
+.maturity-card.level-2 .maturity-level { color: #f97316; }
+.maturity-card.level-3 .maturity-level { color: #eab308; }
+.maturity-card.level-4 .maturity-level { color: #22c55e; }
+.maturity-card.level-5 .maturity-level {
+  background: linear-gradient(135deg, var(--purple-glow), var(--blue-light));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+/* ===== INFOGRAPHIC STRIP ===== */
+.infographic-strip {
+  padding: 60px 0; background: linear-gradient(135deg, rgba(124,58,237,0.08), rgba(59,130,246,0.05));
+  border-top: 1px solid var(--glass-border); border-bottom: 1px solid var(--glass-border);
+  overflow: hidden;
+}
+.strip-title { text-align: center; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px; color: var(--white-dim); margin-bottom: 40px; }
+.infographic-items { display: flex; gap: 0; }
+.infographic-item { flex: 1; text-align: center; padding: 0 24px; border-right: 1px solid var(--glass-border); }
+.infographic-item:last-child { border-right: none; }
+.infographic-icon { font-size: 2rem; margin-bottom: 12px; }
+.infographic-num {
+  font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800;
+  background: linear-gradient(135deg, var(--purple-glow), var(--blue-light));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  margin-bottom: 6px;
+}
+.infographic-label { font-size: 0.8rem; color: var(--text-body); }
+
+/* ===== SECTION: ENCUESTA ===== */
+.survey-section { padding: 100px 0; }
+.survey-container {
+  max-width: 760px; margin: 60px auto 0;
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: 24px; padding: 48px; backdrop-filter: blur(20px);
+}
+.progress-bar-wrap { margin-bottom: 36px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--white-dim); margin-bottom: 10px; }
+.progress-track {
+  height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, var(--purple-vivid), var(--blue-vivid));
+  transition: width 0.5s ease;
+}
+
+.question-block { display: none; animation: q-enter 0.4s ease; }
+.question-block.active { display: block; }
+@keyframes q-enter {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.q-number { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: var(--purple-glow); margin-bottom: 8px; }
+.q-text { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 700; margin-bottom: 24px; line-height: 1.4; }
+.options-grid { display: flex; flex-direction: column; gap: 12px; }
+.option-btn {
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-sm); padding: 14px 20px; text-align: left;
+  color: var(--white); cursor: pointer; transition: all 0.2s; font-size: 0.95rem;
+  display: flex; align-items: center; gap: 12px; font-family: 'DM Sans', sans-serif;
+}
+.option-btn:hover { background: rgba(124,58,237,0.15); border-color: rgba(124,58,237,0.4); }
+.option-btn.selected { background: rgba(124,58,237,0.2); border-color: var(--purple-vivid); color: var(--white); }
+.option-letter {
+  width: 28px; height: 28px; min-width: 28px; border-radius: 6px;
+  background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem; font-weight: 700;
+}
+.option-btn.selected .option-letter { background: var(--purple-vivid); }
+
+.q-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 32px; }
+.btn-nav {
+  background: none; border: 1px solid var(--glass-border); color: var(--white);
+  padding: 10px 24px; border-radius: 50px; cursor: pointer; font-size: 0.9rem;
+  transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+}
+.btn-nav:hover { background: var(--glass); border-color: var(--purple-light); }
+.btn-nav-primary {
+  background: linear-gradient(135deg, var(--purple-vivid), var(--blue-vivid));
+  border-color: transparent;
+}
+.btn-nav-primary:hover { opacity: 0.9; transform: scale(1.02); }
+.btn-nav:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* ===== RESULTS ===== */
+#results { display: none; }
+.result-hero { text-align: center; padding: 20px 0 40px; }
+.result-score-wrap { position: relative; width: 180px; height: 180px; margin: 0 auto 24px; }
+.result-circle {
+  width: 180px; height: 180px; border-radius: 50%;
+  background: conic-gradient(var(--purple-vivid) 0%, var(--blue-vivid) var(--pct, 60%), rgba(255,255,255,0.06) var(--pct, 60%));
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 40px rgba(124,58,237,0.4);
+  position: relative;
+}
+.result-circle::before {
+  content: ''; position: absolute; inset: 12px; border-radius: 50%;
+  background: var(--purple-deep);
+}
+.result-circle-inner {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.result-pct { font-family: 'Syne', sans-serif; font-size: 2.5rem; font-weight: 800; color: var(--white); }
+.result-label-sm { font-size: 0.7rem; color: var(--white-dim); text-transform: uppercase; letter-spacing: 1px; }
+.result-level-badge {
+  display: inline-block; padding: 6px 20px; border-radius: 50px; font-weight: 700;
+  font-size: 0.85rem; margin-bottom: 12px;
+}
+.result-title { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; margin-bottom: 12px; }
+.result-description { color: var(--text-body); max-width: 500px; margin: 0 auto 32px; }
+
+.tips-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 32px; text-align: left; }
+.tip-card {
+  background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm); padding: 20px;
+}
+.tip-icon { font-size: 1.5rem; margin-bottom: 10px; }
+.tip-card h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; }
+.tip-card p { font-size: 0.82rem; color: var(--text-body); }
+.btn-retry {
+  margin-top: 24px; background: none; border: 1px solid var(--glass-border);
+  color: var(--white); padding: 10px 28px; border-radius: 50px; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; font-size: 0.9rem; transition: all 0.2s;
+}
+.btn-retry:hover { background: var(--glass); }
+
+
+/* ===== PRÓXIMOS PASOS ===== */
+.next-steps-wrap {
+  margin: 40px 0 32px; padding: 36px 32px;
+  background: rgba(124,58,237,0.07);
+  border: 1px solid rgba(124,58,237,0.25);
+  border-radius: var(--radius); position: relative; overflow: hidden;
+}
+.next-steps-wrap::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--purple-vivid), var(--blue-vivid), var(--purple-light));
+}
+.next-steps-header { text-align: center; margin-bottom: 32px; }
+.next-steps-tag {
+  display: inline-block; font-size: 0.75rem; font-weight: 600; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--purple-glow);
+  background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.3);
+  padding: 4px 14px; border-radius: 50px; margin-bottom: 12px;
+}
+.next-steps-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 6px; }
+.next-steps-sub { font-size: 0.875rem; color: var(--text-body); }
+.next-steps-list { display: flex; flex-direction: column; gap: 0; }
+.next-step-item {
+  display: flex; gap: 20px; align-items: flex-start;
+  padding: 20px 0; position: relative;
+  animation: step-appear 0.5s ease both;
+}
+.next-step-item:nth-child(1) { animation-delay: 0.1s; }
+.next-step-item:nth-child(2) { animation-delay: 0.25s; }
+.next-step-item:nth-child(3) { animation-delay: 0.4s; }
+@keyframes step-appear {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.next-step-item:not(:last-child)::after {
+  content: ''; position: absolute;
+  left: 19px; top: 56px; bottom: -20px; width: 2px;
+  background: linear-gradient(180deg, rgba(124,58,237,0.5), rgba(59,130,246,0.2));
+}
+.step-num-col { display: flex; flex-direction: column; align-items: center; padding-top: 2px; }
+.step-num-circle {
+  width: 40px; height: 40px; min-width: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 800; color: white;
+  background: linear-gradient(135deg, var(--purple-vivid), var(--blue-vivid));
+  box-shadow: 0 0 16px rgba(124,58,237,0.45); z-index: 1;
+}
+.step-body {
+  flex: 1; background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: var(--radius-sm); padding: 16px 20px;
+}
+.step-timeframe {
+  display: inline-block; font-size: 0.7rem; font-weight: 600; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--purple-glow);
+  background: rgba(124,58,237,0.15); border-radius: 4px;
+  padding: 2px 8px; margin-bottom: 6px;
+}
+.step-body h4 { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+.step-body p { font-size: 0.85rem; color: var(--text-body); line-height: 1.5; }
+.step-action {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
+  font-size: 0.78rem; font-weight: 600; color: var(--blue-light);
+  background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.2);
+  padding: 4px 12px; border-radius: 20px;
+}
+@media (max-width: 600px) { .next-steps-wrap { padding: 24px 16px; } }
+
+/* ===== SECTION: POR QUÉ IMPORTA ===== */
+.why-section { padding: 100px 0; }
+.why-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-top: 60px; }
+
+.why-card {
+  border-radius: var(--radius); padding: 32px 28px; transition: all 0.35s;
+  position: relative; overflow: hidden; border: 1.5px solid transparent;
+}
+.why-card:hover { transform: translateY(-6px) scale(1.02); }
+
+/* Card 1 — violet */
+.why-card:nth-child(1) {
+  background: linear-gradient(145deg, rgba(124,58,237,0.22), rgba(109,40,217,0.1));
+  border-color: rgba(167,139,250,0.45);
+  box-shadow: 0 4px 32px rgba(124,58,237,0.2);
+}
+.why-card:nth-child(1):hover { box-shadow: 0 12px 48px rgba(124,58,237,0.4); }
+
+/* Card 2 — cyan-blue */
+.why-card:nth-child(2) {
+  background: linear-gradient(145deg, rgba(6,182,212,0.18), rgba(14,165,233,0.09));
+  border-color: rgba(34,211,238,0.4);
+  box-shadow: 0 4px 32px rgba(6,182,212,0.15);
+}
+.why-card:nth-child(2):hover { box-shadow: 0 12px 48px rgba(6,182,212,0.35); }
+
+/* Card 3 — pink-fuchsia */
+.why-card:nth-child(3) {
+  background: linear-gradient(145deg, rgba(236,72,153,0.18), rgba(217,70,239,0.1));
+  border-color: rgba(244,114,182,0.45);
+  box-shadow: 0 4px 32px rgba(236,72,153,0.18);
+}
+.why-card:nth-child(3):hover { box-shadow: 0 12px 48px rgba(236,72,153,0.38); }
+
+/* Card 4 — emerald-green */
+.why-card:nth-child(4) {
+  background: linear-gradient(145deg, rgba(16,185,129,0.18), rgba(5,150,105,0.09));
+  border-color: rgba(52,211,153,0.45);
+  box-shadow: 0 4px 32px rgba(16,185,129,0.15);
+}
+.why-card:nth-child(4):hover { box-shadow: 0 12px 48px rgba(16,185,129,0.35); }
+
+/* Card 5 — amber-orange */
+.why-card:nth-child(5) {
+  background: linear-gradient(145deg, rgba(245,158,11,0.18), rgba(249,115,22,0.1));
+  border-color: rgba(251,191,36,0.45);
+  box-shadow: 0 4px 32px rgba(245,158,11,0.18);
+}
+.why-card:nth-child(5):hover { box-shadow: 0 12px 48px rgba(245,158,11,0.38); }
+
+/* Card 6 — blue-indigo */
+.why-card:nth-child(6) {
+  background: linear-gradient(145deg, rgba(99,102,241,0.2), rgba(59,130,246,0.1));
+  border-color: rgba(129,140,248,0.45);
+  box-shadow: 0 4px 32px rgba(99,102,241,0.18);
+}
+.why-card:nth-child(6):hover { box-shadow: 0 12px 48px rgba(99,102,241,0.38); }
+
+.why-card-glow {
+  position: absolute; width: 180px; height: 180px; border-radius: 50%; filter: blur(55px);
+  top: -50px; right: -50px; opacity: 0.35; pointer-events: none;
+}
+
+/* Num colors per card */
+.why-card:nth-child(1) .why-num { background: linear-gradient(135deg,#c084fc,#a78bfa); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.why-card:nth-child(2) .why-num { background: linear-gradient(135deg,#22d3ee,#67e8f9); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.why-card:nth-child(3) .why-num { background: linear-gradient(135deg,#f472b6,#e879f9); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.why-card:nth-child(4) .why-num { background: linear-gradient(135deg,#34d399,#6ee7b7); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.why-card:nth-child(5) .why-num { background: linear-gradient(135deg,#fbbf24,#fb923c); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.why-card:nth-child(6) .why-num { background: linear-gradient(135deg,#818cf8,#60a5fa); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+
+.why-num {
+  font-family: 'Syne', sans-serif; font-size: 3.2rem; font-weight: 800; line-height: 1;
+  margin-bottom: 12px; display: block;
+}
+.why-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; color: var(--white); }
+.why-card p { font-size: 0.875rem; color: var(--text-body); }
+
+/* Accent top bar per card */
+.why-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; border-radius: 2px 2px 0 0;
+}
+.why-card:nth-child(1)::before { background: linear-gradient(90deg,#7c3aed,#a78bfa); }
+.why-card:nth-child(2)::before { background: linear-gradient(90deg,#06b6d4,#22d3ee); }
+.why-card:nth-child(3)::before { background: linear-gradient(90deg,#ec4899,#d946ef); }
+.why-card:nth-child(4)::before { background: linear-gradient(90deg,#10b981,#34d399); }
+.why-card:nth-child(5)::before { background: linear-gradient(90deg,#f59e0b,#fb923c); }
+.why-card:nth-child(6)::before { background: linear-gradient(90deg,#6366f1,#818cf8); }
+
+/* ===== CHART SECTION ===== */
+.chart-section { padding: 80px 0; }
+.chart-wrap {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: var(--radius); padding: 40px; margin-top: 60px;
+}
+.chart-title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; flex-wrap: wrap; gap: 16px; }
+.chart-label { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700; }
+.chart-legend { display: flex; gap: 20px; font-size: 0.8rem; color: var(--text-body); }
+.legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+
+.bar-chart { display: flex; gap: 20px; align-items: flex-end; height: 220px; }
+.bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.bar-container { flex: 1; display: flex; align-items: flex-end; width: 100%; gap: 4px; }
+.bar {
+  flex: 1; border-radius: 6px 6px 0 0; position: relative; min-height: 4px;
+  transition: height 1.5s cubic-bezier(0.34,1.56,0.64,1);
+  background: linear-gradient(180deg, var(--purple-light), var(--purple-vivid));
+}
+.bar.bar-b { background: linear-gradient(180deg, var(--blue-light), var(--blue-vivid)); }
+.bar:hover::after {
+  content: attr(data-value); position: absolute; top: -28px; left: 50%;
+  transform: translateX(-50%); background: rgba(0,0,0,0.8); color: white;
+  font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; white-space: nowrap;
+}
+.bar-label { font-size: 0.7rem; color: var(--text-body); text-align: center; }
+
+/* Radar-style chart */
+.radar-section { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 40px; align-items: center; }
+.radar-list { display: flex; flex-direction: column; gap: 16px; }
+.radar-item { }
+.radar-item-label { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-body); margin-bottom: 6px; }
+.radar-item-label span:last-child { color: var(--white); font-weight: 600; }
+.radar-bar { height: 8px; background: rgba(255,255,255,0.07); border-radius: 4px; overflow: hidden; }
+.radar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--purple-vivid), var(--blue-vivid)); transition: width 1.8s cubic-bezier(0.34,1.56,0.64,1); width: 0; }
+
+.radar-svg-wrap { display: flex; align-items: center; justify-content: center; }
+
+/* ===== HOW IT WORKS ===== */
+.how-section { padding: 100px 0; }
+.steps-wrap { display: grid; grid-template-columns: repeat(3,1fr); gap: 0; margin-top: 60px; position: relative; }
+.steps-wrap::before {
+  content: ''; position: absolute; top: 40px; left: 16%; right: 16%; height: 2px;
+  background: linear-gradient(90deg, var(--purple-vivid), var(--blue-vivid));
+  z-index: 0;
+}
+.step-card { text-align: center; padding: 32px 20px; position: relative; z-index: 1; }
+.step-circle {
+  width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 20px;
+  display: flex; align-items: center; justify-content: center; font-size: 1.8rem;
+  background: linear-gradient(135deg, rgba(124,58,237,0.3), rgba(59,130,246,0.2));
+  border: 2px solid rgba(124,58,237,0.5); position: relative;
+}
+.step-circle::after {
+  content: attr(data-num); position: absolute; top: -8px; right: -8px;
+  width: 24px; height: 24px; border-radius: 50%; background: var(--purple-vivid);
+  font-size: 0.7rem; font-weight: 800; font-family: 'Syne', sans-serif;
+  display: flex; align-items: center; justify-content: center; color: white;
+}
+.step-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
+.step-card p { font-size: 0.875rem; color: var(--text-body); }
+
+/* ===== ABOUT SECTION ===== */
+.about-section { padding: 100px 0; }
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; margin-top: 60px; }
+.about-text h2 { font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 800; letter-spacing: -1px; margin-bottom: 20px; }
+.about-text p { color: var(--text-body); margin-bottom: 16px; font-size: 1rem; }
+.about-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.tag {
+  background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.3);
+  color: var(--purple-glow); padding: 6px 16px; border-radius: 50px; font-size: 0.8rem; font-weight: 500;
+}
+.about-visual {
+  background: linear-gradient(135deg, rgba(124,58,237,0.12), rgba(59,130,246,0.08));
+  border: 1px solid var(--glass-border); border-radius: var(--radius);
+  padding: 40px; min-height: 320px; display: flex; align-items: center; justify-content: center;
+}
+.project-meta { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+.meta-item {
+  display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 16px;
+}
+.meta-item:last-child { border-bottom: none; padding-bottom: 0; }
+.meta-key { font-size: 0.8rem; color: var(--white-dim); text-transform: uppercase; letter-spacing: 1px; }
+.meta-val { font-size: 0.9rem; font-weight: 600; color: var(--white); }
+
+/* ===== FOOTER ===== */
+footer {
+  padding: 60px 0 32px;
+  border-top: 1px solid var(--glass-border);
+  position: relative; z-index: 1;
+}
+.footer-inner { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+.footer-brand h3 {
+  font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800;
+  background: linear-gradient(135deg, var(--purple-glow), var(--blue-light));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  margin-bottom: 12px;
+}
+.footer-brand p { font-size: 0.875rem; color: var(--text-body); max-width: 280px; }
+.footer-links h4 { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; color: var(--white-dim); }
+.footer-links ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.footer-links a { color: var(--text-body); text-decoration: none; font-size: 0.875rem; transition: color 0.2s; }
+.footer-links a:hover { color: var(--purple-glow); }
+.footer-bottom { border-top: 1px solid var(--glass-border); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: gap; }
+.footer-bottom p { font-size: 0.8rem; color: var(--white-dim); }
+.footer-badge {
+  background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.3);
+  color: var(--purple-glow); padding: 4px 14px; border-radius: 50px; font-size: 0.75rem;
+}
+
+/* ===== BACK TO TOP ===== */
+#back-to-top {
+  position: fixed; bottom: 28px; right: 28px; z-index: 200;
+  width: 48px; height: 48px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--purple-vivid), var(--blue-vivid));
+  border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 20px rgba(124,58,237,0.5); transition: all 0.3s;
+  opacity: 0; transform: translateY(20px); pointer-events: none;
+  color: white; font-size: 1.1rem;
+}
+#back-to-top.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+#back-to-top:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(124,58,237,0.7); }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+  .what-grid, .about-grid, .radar-section { grid-template-columns: 1fr; }
+  .why-grid { grid-template-columns: 1fr 1fr; }
+  .steps-wrap { grid-template-columns: 1fr; }
+  .steps-wrap::before { display: none; }
+  .footer-inner { grid-template-columns: 1fr; }
+  .tips-grid { grid-template-columns: 1fr; }
+  .infographic-items { flex-wrap: wrap; }
+  .infographic-item { flex: 1 1 40%; border-right: none; border-bottom: 1px solid var(--glass-border); padding: 20px; }
+}
+@media (max-width: 600px) {
+  .nav-links { display: none; }
+  .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 64px; left: 0; right: 0; background: rgba(26,5,51,0.97); padding: 16px; border-bottom: 1px solid var(--glass-border); }
+  .hamburger { display: flex; }
+  .why-grid { grid-template-columns: 1fr; }
+  .hero-stats { gap: 24px; }
+  .stat-divider { display: none; }
+  .survey-container { padding: 28px 20px; }
+  .bar-chart { gap: 8px; }
+  .bar-label { font-size: 0.6rem; }
+  .chart-wrap { padding: 24px 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="mesh-bg"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">DataPulse ◈</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#que-es">¿Qué es?</a></li>
+      <li><a href="#madurez">Madurez</a></li>
+      <li><a href="#encuesta">Diagnóstico</a></li>
+      <li><a href="#por-que">¿Por qué importa?</a></li>
+      <li><a href="#about">Proyecto</a></li>
+      <li><a href="#encuesta" class="nav-cta">Evalúate →</a></li>
+    </ul>
+    <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="container">
+    <div class="hero-badge">🔬 Proyecto de Investigación · Grado 11</div>
+    <h1>¿Cuánto aprovechan<br>tus datos tu empresa?<br><span class="gradient-text">Descúbrelo ahora.</span></h1>
+    <p>Mide el nivel de madurez analítica de tu organización, identifica brechas y recibe un plan de acción personalizado en minutos.</p>
+    <div class="hero-btns">
+      <a href="#encuesta" class="btn-primary">🚀 Hacer el diagnóstico</a>
+      <a href="#que-es" class="btn-secondary">Saber más →</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">87%</div>
+        <div class="stat-label">Empresas usan datos sin estrategia</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <div class="stat-num">5x</div>
+        <div class="stat-label">Más rentabilidad con datos analíticos</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <div class="stat-num">3min</div>
+        <div class="stat-label">Para obtener tu diagnóstico</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INFOGRAPHIC STRIP -->
+<div class="infographic-strip">
+  <div class="container">
+    <p class="strip-title">El panorama global del análisis de datos</p>
+    <div class="infographic-items">
+      <div class="infographic-item fade-in">
+        <div class="infographic-icon">📊</div>
+        <div class="infographic-num">2.5 ZB</div>
+        <div class="infographic-label">Datos generados por día en el mundo</div>
+      </div>
+      <div class="infographic-item fade-in">
+        <div class="infographic-icon">🏢</div>
+        <div class="infographic-num">59%</div>
+        <div class="infographic-label">Empresas en etapa básica de análisis</div>
+      </div>
+      <div class="infographic-item fade-in">
+        <div class="infographic-icon">💰</div>
+        <div class="infographic-num">$274B</div>
+        <div class="infographic-label">Mercado global de Big Data en 2026</div>
+      </div>
+      <div class="infographic-item fade-in">
+        <div class="infographic-icon">🚀</div>
+        <div class="infographic-num">23%</div>
+        <div class="infographic-label">Crecimiento anual en analítica avanzada</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ¿QUÉ ES EL ANÁLISIS DE DATOS? -->
+<section class="what-section" id="que-es">
+  <div class="container">
+    <div class="fade-in">
+      <div class="section-tag">Fundamentos</div>
+      <h2 class="section-title">¿Qué es el<br>análisis de datos?</h2>
+      <p class="section-subtitle">Transformar números en decisiones inteligentes que impulsan el crecimiento de tu negocio.</p>
+    </div>
+    <div class="what-grid">
+      <div class="what-visual fade-in-left">
+        <div class="data-flow">
+          <div class="data-step">
+            <span class="step-icon">🗄️</span>
+            <div class="step-info">
+              <h4>Recopilación</h4>
+              <p>Datos crudos de múltiples fuentes</p>
+            </div>
+            <div class="step-bar"><div class="step-bar-fill" style="width:100%"></div></div>
+          </div>
+          <div class="data-step">
+            <span class="step-icon">🧹</span>
+            <div class="step-info">
+              <h4>Limpieza</h4>
+              <p>Datos listos para usar</p>
+            </div>
+            <div class="step-bar"><div class="step-bar-fill" style="width:80%"></div></div>
+          </div>
+          <div class="data-step">
+            <span class="step-icon">🔍</span>
+            <div class="step-info">
+              <h4>Análisis</h4>
+              <p>Patrones y correlaciones</p>
+            </div>
+            <div class="step-bar"><div class="step-bar-fill" style="width:65%"></div></div>
+          </div>
+          <div class="data-step">
+            <span class="step-icon">💡</span>
+            <div class="step-info">
+              <h4>Decisión</h4>
+              <p>Acción basada en evidencia</p>
+            </div>
+            <div class="step-bar"><div class="step-bar-fill" style="width:45%"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="what-points fade-in-right">
+        <div class="what-point">
+          <div class="what-point-icon">📈</div>
+          <div class="what-point-text">
+            <h4>Análisis Descriptivo</h4>
+            <p>¿Qué pasó? Resume y explica datos históricos para entender el comportamiento pasado de la empresa.</p>
+          </div>
+        </div>
+        <div class="what-point">
+          <div class="what-point-icon">🔮</div>
+          <div class="what-point-text">
+            <h4>Análisis Predictivo</h4>
+            <p>¿Qué pasará? Usa modelos estadísticos y machine learning para anticipar tendencias futuras.</p>
+          </div>
+        </div>
+        <div class="what-point">
+          <div class="what-point-icon">⚡</div>
+          <div class="what-point-text">
+            <h4>Análisis Prescriptivo</h4>
+            <p>¿Qué debo hacer? Recomienda acciones concretas optimizando múltiples variables simultáneamente.</p>
+          </div>
+        </div>
+        <div class="what-point">
+          <div class="what-point-icon">🎯</div>
+          <div class="what-point-text">
+            <h4>Inteligencia de Negocios (BI)</h4>
+            <p>Visualiza métricas clave en dashboards interactivos para decisiones ejecutivas más rápidas.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MADUREZ -->
+<section class="maturity-section" id="madurez">
+  <div class="container">
+    <div class="fade-in" style="text-align:center">
+      <div class="section-tag">Niveles de Madurez</div>
+      <h2 class="section-title">El camino hacia la<br>empresa orientada a datos</h2>
+      <p class="section-subtitle" style="margin:0 auto">No todas las empresas están en el mismo punto. ¿En cuál de estos niveles se encuentra la tuya?</p>
+    </div>
+    <div class="maturity-grid">
+      <div class="maturity-card level-1 fade-in">
+        <div class="maturity-level">N1</div>
+        <div class="maturity-name">Inicial</div>
+        <div class="maturity-desc">Los datos existen pero no hay procesos claros para usarlos. Decisiones mayormente por intuición.</div>
+      </div>
+      <div class="maturity-card level-2 fade-in">
+        <div class="maturity-level">N2</div>
+        <div class="maturity-name">Reactivo</div>
+        <div class="maturity-desc">Se recopilan datos básicos y se generan reportes ocasionales cuando hay un problema.</div>
+      </div>
+      <div class="maturity-card level-3 fade-in">
+        <div class="maturity-level">N3</div>
+        <div class="maturity-name">Proactivo</div>
+        <div class="maturity-desc">Hay KPIs definidos y análisis regulares. Los datos influyen en decisiones importantes.</div>
+      </div>
+      <div class="maturity-card level-4 fade-in">
+        <div class="maturity-level">N4</div>
+        <div class="maturity-name">Estratégico</div>
+        <div class="maturity-desc">Cultura data-driven sólida. Análisis predictivos y dashboards en tiempo real.</div>
+      </div>
+      <div class="maturity-card level-5 fade-in">
+        <div class="maturity-level">N5</div>
+        <div class="maturity-name">Optimizado</div>
+        <div class="maturity-desc">IA y ML integrados. Los datos son un activo central que impulsa ventajas competitivas.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHART SECTION -->
+<section class="chart-section">
+  <div class="container">
+    <div class="fade-in" style="text-align:center">
+      <div class="section-tag">Datos del Sector</div>
+      <h2 class="section-title">¿Dónde están<br>las empresas hoy?</h2>
+    </div>
+    <div class="chart-wrap fade-in">
+      <div class="chart-title-row">
+        <div class="chart-label">Distribución de madurez analítica por industria</div>
+        <div class="chart-legend">
+          <span><span class="legend-dot" style="background:var(--purple-light)"></span>% en nivel básico</span>
+          <span><span class="legend-dot" style="background:var(--blue-light)"></span>% en nivel avanzado</span>
+        </div>
+      </div>
+      <div class="bar-chart" id="barChart">
+        <div class="bar-group">
+          <div class="bar-container">
+            <div class="bar" style="height:0" data-target="75" data-value="75% básico"></div>
+            <div class="bar bar-b" style="height:0" data-target="25" data-value="25% avanzado"></div>
+          </div>
+          <div class="bar-label">Retail</div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-container">
+            <div class="bar" style="height:0" data-target="55" data-value="55% básico"></div>
+            <div class="bar bar-b" style="height:0" data-target="45" data-value="45% avanzado"></div>
+          </div>
+          <div class="bar-label">Finanzas</div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-container">
+            <div class="bar" style="height:0" data-target="80" data-value="80% básico"></div>
+            <div class="bar bar-b" style="height:0" data-target="20" data-value="20% avanzado"></div>
+          </div>
+          <div class="bar-label">Manufactura</div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-container">
+            <div class="bar" style="height:0" data-target="40" data-value="40% básico"></div>
+            <div class="bar bar-b" style="height:0" data-target="60" data-value="60% avanzado"></div>
+          </div>
+          <div class="bar-label">Tecnología</div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-container">
+            <div class="bar" style="height:0" data-target="70" data-value="70% básico"></div>
+            <div class="bar bar-b" style="height:0" data-target="30" data-value="30% avanzado"></div>
+          </div>
+          <div class="bar-label">Salud</div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-container">
+            <div class="bar" style="height:0" data-target="85" data-value="85% básico"></div>
+            <div class="bar bar-b" style="height:0" data-target="15" data-value="15% avanzado"></div>
+          </div>
+          <div class="bar-label">Educación</div>
+        </div>
+      </div>
+
+      <div class="radar-section" style="margin-top:48px">
+        <div class="radar-list">
+          <h4 style="font-size:1rem; margin-bottom:8px">Capacidades analíticas promedio</h4>
+          <div class="radar-item">
+            <div class="radar-item-label"><span>Recopilación de datos</span><span>72%</span></div>
+            <div class="radar-bar"><div class="radar-fill" data-w="72"></div></div>
+          </div>
+          <div class="radar-item">
+            <div class="radar-item-label"><span>Visualización y reportes</span><span>58%</span></div>
+            <div class="radar-bar"><div class="radar-fill" data-w="58"></div></div>
+          </div>
+          <div class="radar-item">
+            <div class="radar-item-label"><span>Análisis descriptivo</span><span>47%</span></div>
+            <div class="radar-bar"><div class="radar-fill" data-w="47"></div></div>
+          </div>
+          <div class="radar-item">
+            <div class="radar-item-label"><span>Análisis predictivo</span><span>28%</span></div>
+            <div class="radar-bar"><div class="radar-fill" data-w="28"></div></div>
+          </div>
+          <div class="radar-item">
+            <div class="radar-item-label"><span>IA y Machine Learning</span><span>14%</span></div>
+            <div class="radar-bar"><div class="radar-fill" data-w="14"></div></div>
+          </div>
+          <div class="radar-item">
+            <div class="radar-item-label"><span>Cultura data-driven</span><span>35%</span></div>
+            <div class="radar-bar"><div class="radar-fill" data-w="35"></div></div>
+          </div>
+        </div>
+        <div class="radar-svg-wrap">
+          <svg width="240" height="240" viewBox="0 0 240 240">
+            <defs>
+              <linearGradient id="radarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.6"/>
+                <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.4"/>
+              </linearGradient>
+            </defs>
+            <!-- Background hexagons -->
+            <g opacity="0.15" stroke="rgba(168,85,247,0.5)" fill="none">
+              <polygon points="120,20 204,70 204,170 120,220 36,170 36,70" stroke-width="1"/>
+              <polygon points="120,45 183,80 183,155 120,195 57,155 57,80" stroke-width="1"/>
+              <polygon points="120,70 162,95 162,145 120,170 78,145 78,95" stroke-width="1"/>
+              <polygon points="120,95 141,107.5 141,132.5 120,145 99,132.5 99,107.5" stroke-width="1"/>
+            </g>
+            <!-- Axis lines -->
+            <g stroke="rgba(168,85,247,0.2)" stroke-width="1">
+              <line x1="120" y1="20" x2="120" y2="220"/>
+              <line x1="120" y1="120" x2="204" y2="70"/>
+              <line x1="120" y1="120" x2="204" y2="170"/>
+              <line x1="120" y1="120" x2="36" y2="170"/>
+              <line x1="120" y1="120" x2="36" y2="70"/>
+              <line x1="120" y1="120" x2="120" y2="220"/>
+            </g>
+            <!-- Data polygon (avg scores) -->
+            <polygon points="120,54 174,84 169,152 120,185 71,152 71,80"
+              fill="url(#radarGrad)" stroke="#7c3aed" stroke-width="1.5" opacity="0.8"/>
+            <!-- Dots -->
+            <circle cx="120" cy="54" r="4" fill="#c084fc"/>
+            <circle cx="174" cy="84" r="4" fill="#c084fc"/>
+            <circle cx="169" cy="152" r="4" fill="#c084fc"/>
+            <circle cx="120" cy="185" r="4" fill="#c084fc"/>
+            <circle cx="71" cy="152" r="4" fill="#c084fc"/>
+            <circle cx="71" cy="80" r="4" fill="#c084fc"/>
+            <!-- Labels -->
+            <text x="120" y="14" text-anchor="middle" fill="#bfdbfe" font-size="9" font-family="DM Sans">Recopilar</text>
+            <text x="210" y="68" text-anchor="start" fill="#bfdbfe" font-size="9" font-family="DM Sans">Visualizar</text>
+            <text x="210" y="178" text-anchor="start" fill="#bfdbfe" font-size="9" font-family="DM Sans">Descriptivo</text>
+            <text x="120" y="232" text-anchor="middle" fill="#bfdbfe" font-size="9" font-family="DM Sans">Predictivo</text>
+            <text x="28" y="178" text-anchor="end" fill="#bfdbfe" font-size="9" font-family="DM Sans">IA/ML</text>
+            <text x="28" y="68" text-anchor="end" fill="#bfdbfe" font-size="9" font-family="DM Sans">Cultura</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CÓMO FUNCIONA -->
+<section class="how-section" id="como">
+  <div class="container">
+    <div class="fade-in" style="text-align:center">
+      <div class="section-tag">Proceso</div>
+      <h2 class="section-title">Cómo funciona<br>DataPulse</h2>
+    </div>
+    <div class="steps-wrap">
+      <div class="step-card fade-in">
+        <div class="step-circle" data-num="1">📝</div>
+        <h3>Responde la encuesta</h3>
+        <p>10 preguntas clave sobre cómo tu empresa recopila, procesa y usa sus datos actualmente.</p>
+      </div>
+      <div class="step-card fade-in">
+        <div class="step-circle" data-num="2">🔬</div>
+        <h3>Obten tu diagnóstico</h3>
+        <p>Algoritmo de scoring que evalúa tu nivel de madurez en 5 dimensiones analíticas.</p>
+      </div>
+      <div class="step-card fade-in">
+        <div class="step-circle" data-num="3">🗺️</div>
+        <h3>Recibe tu hoja de ruta</h3>
+        <p>Plan de acción personalizado con pasos concretos para avanzar al siguiente nivel.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ENCUESTA / DIAGNÓSTICO -->
+<section class="survey-section" id="encuesta">
+  <div class="container">
+    <div class="fade-in" style="text-align:center">
+      <div class="section-tag">Diagnóstico Interactivo</div>
+      <h2 class="section-title">Mide tu madurez<br><span style="background:linear-gradient(135deg,var(--purple-glow),var(--blue-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">analítica ahora</span></h2>
+      <p class="section-subtitle" style="margin:0 auto 0">Responde honestamente sobre tu empresa. Sin datos personales, sin registro.</p>
+    </div>
+
+    <div class="survey-container fade-in">
+      <!-- PROGRESS -->
+      <div class="progress-bar-wrap">
+        <div class="progress-label">
+          <span id="progressText">Pregunta 1 de 10</span>
+          <span id="progressPct">10%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width:10%"></div>
+        </div>
+      </div>
+
+      <!-- QUESTIONS -->
+      <div id="questionsArea">
+
+        <div class="question-block active" data-q="0">
+          <div class="q-number">Pregunta 01 · Recopilación</div>
+          <div class="q-text">¿Cómo recopila tu empresa la mayoría de sus datos de negocio?</div>
+          <div class="options-grid">
+            <button class="option-btn" onclick="selectOption(this, 0, 1)"><span class="option-letter">A</span>No recopilamos datos de forma sistemática</button>
+            <button class="option-btn" onclick="selectOption(this, 0, 2)"><span class="option-letter">B</span>En hojas de Excel o documentos manuales</button>
+            <button class="option-btn" onclick="selectOption(this, 0, 3)"><span class="option-letter">C</span>Tenemos un CRM o ERP básico</button>
+            <button class="option-btn" onclick="selectOption(this, 0, 4)"><span class="option-letter">D</span>Múltiples sistemas integrados y automatizados</button>
+          </div>
+        </div>
+
+        <div class="question-block" data-q="1">
+          <div class="q-number">Pregunta 02 · Análisis</div>
+          <div class="q-text">¿Con qué frecuencia se analizan los datos para tomar decisiones?</div>
+          <div class="options-grid">
+            <button class="option-btn" onclick="selectOption(this, 1, 1)"><span class="option-letter">A</span>Rara vez o nunca</button>
+            <button class="option-btn" onclick="selectOption(this, 1, 2)"><span class="option-letter">B</span>Solo cuando hay un problema urgente</button>
+            <button class="option-btn" onclick="selectOption(this, 1, 3)"><span class="option-letter">C</span>Mensualmente o trimestralmente</button>
+            <button class="option-btn" onclick="selectOption(this, 1, 4)"><span class="option-letter">D</span>En tiempo real o diariamente</button>
+          </div>
+        </div>
+
+        <div class="question-block" data-q="2">
+          <div class="q-number">Pregunta 03 · Herramientas</div>
+          <div class="q-text">¿Qué herramientas de análisis usa tu equipo principalmente?</div>
+          <div class="options-grid">
+            <button class="option-btn" onclick="selectOption(this, 2, 1)"><span class="option-letter">A</span>No usamos herramientas específicas</button>
+            <button class="option-btn" onclick="selectOption(this, 2, 2)"><span class="option-letter">B</span>Excel o Google Sheets</button>
+            <button class="option-btn" onclick="selectOption(this, 2, 3)"><span class="option-letter">C</span>Power BI, Tableau o similares</button>
+            <button class="option-btn" onclick="selectOption(this, 2, 4)"><span class="option-letter">D</span>Python, R, plataformas de IA o Big Data</button>
+          </div>
+        </div>
+
+        <div class="question-block" data-q="3">
+          <div class="q-number">Pregunta 04 · Cultura</div>
+          <div class="q-text">¿Cómo se toman la mayoría de las decisiones importantes en tu empresa?</div>
+          <div class="options-grid">
+            <button class="option-btn" onclick="selectOption(this, 3, 1)"><span class="option-letter">A</span>Por experiencia e intuición del líder</button>
+            <button class="option-btn" onclick="selectOption(this, 3, 2)"><span class="option-letter">B</span>Con algunos datos como referencia</button>
+            <button class="option-btn" onclick="selectOption(this, 3, 3)"><span class="option-letter">C</span>Basadas principalmente en datos y KPIs</button>
+            <button class="option-btn" onclick="selectOption(this, 3, 4)"><span class="option-letter">D</span>Completamente respaldadas por análisis riguroso</button>
+          </div>
+        </div>
+
+        <div class="question-block" data-q="4">
+          <div class="q-number">Pregunta 05 · KPIs</div>
+          <div class="q-text">¿Tu empresa tiene indicadores clave de desempeño (KPIs) claramente definidos?</div>
+          <div class="options-grid">
+            <button class="option-btn" onclick="selectOption(this, 4, 1)"><span class="option-letter">A</span>No tenemos KPIs formales</button>
+            <button class="option-btn" onclick="selectOption(this, 4, 2)"><span class="option-letter">B</span>Tenemos algunos, pero no los seguimos regularmente</button>
+            <button class="option-btn" onclick="selectOption(this, 4, 3)"><span class="option-letter">C</span>Sí, los revisamos en reuniones periódicas</button>
+            <button class="option-btn" onclick="selectOption(this, 4, 4)"><span class="option-letter">D</span>KPIs en dashboards en tiempo real para todo el equipo</button>
+          </div>
+        </div>
+
+        <div class="question-block" data-q="5">
+          <div class="q-number">Pregunta 06 · Talento</div>
+          <div class="q-text">¿Tu empresa cuenta con personas dedicadas al análisis de datos?</div>
+          <div class="options-grid">
+            <button class="option-btn" onclick="selectOption(this, 5, 1)"><span class="option-letter">A</span>No, nadie en el equipo se dedica a esto</button>
+            <button class="option-btn" onclick="selectOption(this, 5, 2)"><span class="option-letter">B</span>Alguien lo hace de forma parcial entre otras tareas</button>
+            <button class="option-btn" onclick="selectOption(this, 5, 3)"><span class="option-letter">C</span>Tenemos un analista o un equipo pequeño</button>
+            <button class="option-btn" onclick="selectOption(this, 5, 4)"><span class="option-letter">D</span>Área de datos o ciencia de datos establecida</button>
+          </div>
+        </div>
+
+        <div class="question-block" data-q="6">
+          <div class="q-number">Pregunta 07 · Calidad de Datos</div>
+          <div class="q-text">¿Qué tan confiable es la calidad de los datos que usa tu empresa?</div>
+          <div class="options-grid">
+            <button class="option-btn" onclick="selectOption(this, 6, 1)"><span class="option-letter">A</span>Hay muchos errores e inconsistencias</button>
+            <button class="option-btn" onclick="selectOption(this, 6, 2)"><span class="option-letter">B</span>Básicamente aceptable pero sin procesos de limpieza</button>
+            <button class="option-btn" onclick="selectOption(this, 6, 3)"><span class="option-letter">C</span>Tenemos procesos de validación establecidos</button>
+            <button class="option-btn" onclick="selectOption(this, 6, 4)"><span class="option-letter">D</span>Alta calidad con governance de datos formal</button>
+          </div>
+        </div>
+
+        <div class="question-block" data-q="7">
+          <div class="q-number">Pregunta 08 · Predicción</div>
+          <div class="q-text">¿Tu empresa usa modelos predictivos o análisis avanzado?</div>
+          <div class="options-grid">
+            <button class="option-btn" onclick="selectOption(this, 7, 1)"><span class="option-letter">A</span>No, solo vemos lo que ya pasó</button>
+            <button class="option-btn" onclick="selectOption(this, 7, 2)"><span class="option-letter">B</span>Hacemos proyecciones simples en Excel</button>
+            <button class="option-btn" onclick="selectOption(this, 7, 3)"><span class="option-letter">C</span>Usamos modelos estadísticos básicos</button>
+            <button class="option-btn" onclick="selectOption(this, 7, 4)"><span class="option-letter">D</span>Machine learning e IA en producción</button>
+          </div>
+        </div>
+
+        <div class="question-block" data-q="8">
+          <div class="q-number">Pregunta 09 · Competidores</div>
+          <div class="q-text">¿Cómo crees que tu empresa usa datos comparado con tu industria?</div>
+          <div class="options-grid">
+            <button class="option-btn" onclick="selectOption(this, 8, 1)"><span class="option-letter">A</span>Estamos por debajo del promedio</button>
+            <button class="option-btn" onclick="selectOption(this, 8, 2)"><span class="option-letter">B</span>Más o menos igual que los demás</button>
+            <button class="option-btn" onclick="selectOption(this, 8, 3)"><span class="option-letter">C</span>Un poco por encima del promedio</button>
+            <button class="option-btn" onclick="selectOption(this, 8, 4)"><span class="option-letter">D</span>Somos referentes del sector en analítica</button>
+          </div>
+        </div>
+
+        <div class="question-block" data-q="9">
+          <div class="q-number">Pregunta 10 · Futuro</div>
+          <div class="q-text">¿Cuál es la actitud de los líderes frente a invertir más en análisis de datos?</div>
+          <div class="options-grid">
+            <button class="option-btn" onclick="selectOption(this, 9, 1)"><span class="option-letter">A</span>No es una prioridad actualmente</button>
+            <button class="option-btn" onclick="selectOption(this, 9, 2)"><span class="option-letter">B</span>Hay interés pero no presupuesto</button>
+            <button class="option-btn" onclick="selectOption(this, 9, 3)"><span class="option-letter">C</span>Está en el plan pero en proceso</button>
+            <button class="option-btn" onclick="selectOption(this, 9, 4)"><span class="option-letter">D</span>Es una prioridad estratégica con inversión activa</button>
+          </div>
+        </div>
+
+      </div><!-- /questionsArea -->
+
+      <!-- NAVIGATION -->
+      <div class="q-nav" id="qNav">
+        <button class="btn-nav" id="btnPrev" onclick="prevQ()" disabled>← Anterior</button>
+        <button class="btn-nav btn-nav-primary" id="btnNext" onclick="nextQ()">Siguiente →</button>
+      </div>
+
+      <!-- RESULTS -->
+      <div id="results">
+        <div class="result-hero">
+          <div class="result-score-wrap">
+            <div class="result-circle" id="resultCircle">
+              <div class="result-circle-inner">
+                <span class="result-pct" id="resultPct">--</span>
+                <span class="result-label-sm">score</span>
+              </div>
+            </div>
+          </div>
+          <div class="result-level-badge" id="resultBadge">Nivel --</div>
+          <h2 class="result-title" id="resultTitle">Calculando...</h2>
+          <p class="result-description" id="resultDesc">...</p>
+        </div>
+        <div class="tips-grid" id="tipsGrid"></div>
+
+        <div class="next-steps-wrap" id="nextStepsWrap">
+          <div class="next-steps-header">
+            <span class="next-steps-tag">🗺️ Tu hoja de ruta</span>
+            <h3 class="next-steps-title">Tus próximos 3 pasos</h3>
+            <p class="next-steps-sub">Acciones concretas y ordenadas para que empieces esta semana.</p>
+          </div>
+          <div class="next-steps-list" id="nextStepsList"></div>
+        </div>
+
+        <div style="text-align:center">
+          <button class="btn-retry" onclick="resetSurvey()">↺ Volver a evaluar</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ¿POR QUÉ IMPORTA? -->
+<section class="why-section" id="por-que">
+  <div class="container">
+    <div class="fade-in" style="text-align:center">
+      <div class="section-tag">Impacto</div>
+      <h2 class="section-title">¿Por qué el análisis<br>de datos importa?</h2>
+      <p class="section-subtitle" style="margin:0 auto">Las empresas que dominan sus datos no solo sobreviven, lideran.</p>
+    </div>
+    <div class="why-grid">
+      <div class="why-card fade-in">
+        <div class="why-card-glow" style="background:#7c3aed"></div>
+        <span class="why-num">5x</span>
+        <h3>💜 Mayor rentabilidad</h3>
+        <p>Las empresas data-driven son 5 veces más propensas a tomar decisiones más rápidas que sus competidores.</p>
+      </div>
+      <div class="why-card fade-in">
+        <div class="why-card-glow" style="background:#06b6d4"></div>
+        <span class="why-num">23%</span>
+        <h3>🔵 Reducción de costos</h3>
+        <p>Identificar ineficiencias con datos reduce costos operativos hasta un 23% en promedio según McKinsey.</p>
+      </div>
+      <div class="why-card fade-in">
+        <div class="why-card-glow" style="background:#ec4899"></div>
+        <span class="why-num">49%</span>
+        <h3>🩷 Mejores decisiones</h3>
+        <p>El 49% de líderes en empresas analíticas dice que los datos cambian fundamentalmente sus decisiones.</p>
+      </div>
+      <div class="why-card fade-in">
+        <div class="why-card-glow" style="background:#10b981"></div>
+        <span class="why-num">2.6x</span>
+        <h3>💚 Ventaja competitiva</h3>
+        <p>Las organizaciones que usan análisis avanzado tienen 2.6 veces más probabilidad de estar en el top 25% de su industria.</p>
+      </div>
+      <div class="why-card fade-in">
+        <div class="why-card-glow" style="background:#f59e0b"></div>
+        <span class="why-num">40%</span>
+        <h3>🟡 Mejor experiencia cliente</h3>
+        <p>Personalizar con datos aumenta hasta 40% los ingresos por cliente y reduce la tasa de abandono significativamente.</p>
+      </div>
+      <div class="why-card fade-in">
+        <div class="why-card-glow" style="background:#6366f1"></div>
+        <span class="why-num">∞</span>
+        <h3>🔷 Escalabilidad futura</h3>
+        <p>Los datos son el único activo que no se agota con el uso. Su valor crece exponencialmente al combinarse con IA.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT / PROYECTO -->
+<section class="about-section" id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-text fade-in-left">
+        <div class="section-tag">Sobre el Proyecto</div>
+        <h2>Investigación que<br>transforma empresas</h2>
+        <p>Este proyecto nació de una pregunta simple: ¿por qué tantas empresas tienen datos pero no los usan para mejorar? Investigamos los modelos de madurez analítica existentes y diseñamos una herramienta accesible para empresas de cualquier tamaño en Colombia y Latinoamérica.</p>
+        <p>La metodología combina el Modelo de Madurez Analítica de Gartner con el marco DELTA de Davenport & Harris, adaptado al contexto latinoamericano.</p>
+        <div class="about-tags">
+          <span class="tag">🔬 Investigación Aplicada</span>
+          <span class="tag">📊 Data Science</span>
+          <span class="tag">🇨🇴 Colombia</span>
+          <span class="tag">Grado 11</span>
+        </div>
+      </div>
+      <div class="about-visual fade-in-right">
+        <div class="project-meta">
+          <div class="meta-item">
+            <span class="meta-key">Grado</span>
+            <span class="meta-val">11°</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-key">Área</span>
+            <span class="meta-val">Tecnología e Informática</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-key">Metodología</span>
+            <span class="meta-val">Investigación Mixta</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-key">Marco Teórico</span>
+            <span class="meta-val">Gartner + DELTA Model</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-key">Herramientas</span>
+            <span class="meta-val">HTML · CSS · JavaScript</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-key">Objetivo</span>
+            <span class="meta-val">Diagnóstico de madurez analítica</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <h3>DataPulse ◈</h3>
+        <p>Una herramienta de diagnóstico para medir la madurez analítica de tu empresa y trazar el camino hacia ser data-driven.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Secciones</h4>
+        <ul>
+          <li><a href="#que-es">¿Qué es el análisis?</a></li>
+          <li><a href="#madurez">Niveles de madurez</a></li>
+          <li><a href="#encuesta">Hacer diagnóstico</a></li>
+          <li><a href="#por-que">¿Por qué importa?</a></li>
+          <li><a href="#about">Sobre el proyecto</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>Recursos</h4>
+        <ul>
+          <li><a href="#">Modelo Gartner</a></li>
+          <li><a href="#">DELTA Framework</a></li>
+          <li><a href="#">McKinsey Analytics</a></li>
+          <li><a href="#">Harvard Business Review</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>
+        <p>© 2026 DataPulse · Proyecto de Investigación Grado 11 · Hecho con 💜 y datos</p>
+        <p style="margin-top:6px; font-size:0.8rem; color:var(--white-dim);">Gimnasio Fontana · Bogotá, Colombia · 2026 &nbsp;·&nbsp; <span style="color:var(--purple-glow); font-weight:600;">Juanita Delgado Osorio</span></p>
+      </div>
+      <span class="footer-badge">Trabajo Académico</span>
+    </div>
+  </div>
+</footer>
+
+<!-- BACK TO TOP -->
+<button id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+/* === MENU === */
+function toggleMenu() {
+  document.getElementById('navLinks').classList.toggle('open');
+}
+
+/* === SCROLL ANIMATIONS === */
+const fadeEls = document.querySelectorAll('.fade-in, .fade-in-left, .fade-in-right');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 80);
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+fadeEls.forEach(el => observer.observe(el));
+
+/* === BACK TO TOP === */
+const btt = document.getElementById('back-to-top');
+window.addEventListener('scroll', () => {
+  btt.classList.toggle('visible', window.scrollY > 400);
+});
+
+/* === BAR CHART ANIMATION === */
+const barObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.querySelectorAll('.bar').forEach(bar => {
+        const target = parseInt(bar.dataset.target);
+        bar.style.height = (target * 1.8) + 'px';
+      });
+      document.querySelectorAll('.radar-fill').forEach(fill => {
+        fill.style.width = fill.dataset.w + '%';
+      });
+      barObserver.disconnect();
+    }
+  });
+}, { threshold: 0.3 });
+const chartEl = document.querySelector('.chart-wrap');
+if (chartEl) barObserver.observe(chartEl);
+
+/* === SURVEY LOGIC === */
+let currentQ = 0;
+const totalQ = 10;
+const answers = new Array(totalQ).fill(0);
+
+function selectOption(btn, qIndex, score) {
+  const block = btn.closest('.question-block');
+  block.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  answers[qIndex] = score;
+}
+
+function updateProgress() {
+  const pct = Math.round(((currentQ + 1) / totalQ) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `Pregunta ${currentQ + 1} de ${totalQ}`;
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('btnPrev').disabled = currentQ === 0;
+  document.getElementById('btnNext').textContent = currentQ === totalQ - 1 ? 'Ver resultado →' : 'Siguiente →';
+}
+
+function showQ(index) {
+  document.querySelectorAll('.question-block').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-q="${index}"]`).classList.add('active');
+  currentQ = index;
+  updateProgress();
+}
+
+function nextQ() {
+  if (answers[currentQ] === 0) {
+    const block = document.querySelector(`[data-q="${currentQ}"]`);
+    block.style.animation = 'none';
+    block.style.border = '1px solid rgba(239,68,68,0.5)';
+    setTimeout(() => { block.style.border = ''; }, 600);
+    return;
+  }
+  if (currentQ === totalQ - 1) {
+    showResults();
+    return;
+  }
+  showQ(currentQ + 1);
+}
+
+function prevQ() {
+  if (currentQ > 0) showQ(currentQ - 1);
+}
+
+function showResults() {
+  document.getElementById('questionsArea').style.display = 'none';
+  document.getElementById('qNav').style.display = 'none';
+  document.querySelector('.progress-bar-wrap').style.display = 'none';
+  const results = document.getElementById('results');
+  results.style.display = 'block';
+
+  const total = answers.reduce((a, b) => a + b, 0);
+  const maxScore = totalQ * 4;
+  const pct = Math.round((total / maxScore) * 100);
+
+  let level, title, desc, color, tips, steps;
+
+  if (pct <= 30) {
+    level = 'Nivel 1 · Inicial'; title = 'Tu empresa está en sus primeros pasos'; color = '#ef4444';
+    desc = 'Los datos existen pero no hay una cultura ni procesos para aprovecharlos. La buena noticia: hay un enorme potencial de crecimiento.';
+    tips = [
+      {icon:'📋',h:'Define qué medir',p:'Identifica 3-5 métricas clave para tu negocio y empieza a registrarlas.'},
+      {icon:'🗃️',h:'Centraliza tus datos',p:'Usa Google Sheets o Notion para consolidar información dispersa.'},
+      {icon:'📊',h:'Crea tu primer reporte',p:'Un reporte mensual simple ya es un gran primer paso hacia la toma de decisiones basada en datos.'},
+      {icon:'🎓',h:'Capacita a tu equipo',p:'Cursos gratuitos de Google Analytics, Excel o Power BI son un excelente punto de partida.'}
+    ];
+    steps = [
+      {num:1, time:'Esta semana', icon:'📋', h:'Elige tus 3 métricas más importantes', p:'Escoge las 3 cifras que mejor reflejan la salud de tu negocio (ej: ventas, clientes nuevos, costos). Créalos en una hoja de Google Sheets y empieza a llenarlos hoy mismo.', action:'Abrir Google Sheets →'},
+      {num:2, time:'Este mes', icon:'🗃️', h:'Consolida todos tus datos en un solo lugar', p:'Reúne en una carpeta o archivo central los datos dispersos: facturas, registros de clientes, inventario. La meta es que cualquier persona del equipo sepa dónde buscar información.', action:'Crear carpeta centralizada →'},
+      {num:3, time:'Próximos 30 días', icon:'🎓', h:'Completa un curso básico de Excel o Google Sheets', p:'Dedica 1 hora a la semana a aprender funciones básicas como SUMA, PROMEDIO y tablas dinámicas. Plataformas como Coursera o YouTube tienen cursos gratuitos excelentes.', action:'Buscar curso gratuito →'}
+    ];
+  } else if (pct <= 50) {
+    level = 'Nivel 2 · Reactivo'; title = 'Usas datos, pero de forma reactiva'; color = '#f97316';
+    desc = 'Tienes la infraestructura básica. El desafío ahora es pasar de reaccionar a anticiparte con tus datos.';
+    tips = [
+      {icon:'📈',h:'Crea dashboards básicos',p:'Power BI Desktop es gratuito y puede transformar tus datos en visualizaciones poderosas.'},
+      {icon:'⏰',h:'Programa revisiones periódicas',p:'Establece reuniones semanales o quincenales para revisar métricas clave con el equipo.'},
+      {icon:'🔗',h:'Integra tus fuentes',p:'Conecta tu CRM, herramientas de ventas y finanzas para tener una vista unificada.'},
+      {icon:'🎯',h:'Define KPIs formales',p:'Documenta y comunica los indicadores que realmente miden el éxito de tu negocio.'}
+    ];
+    steps = [
+      {num:1, time:'Esta semana', icon:'📊', h:'Instala Power BI Desktop y conecta tus datos', p:'Descarga Power BI Desktop (gratis) y conecta tu archivo de Excel o Google Sheets. Crea tu primer gráfico de barras con tus ventas o métricas principales. No necesitas saber programar.', action:'Descargar Power BI →'},
+      {num:2, time:'Este mes', icon:'🎯', h:'Documenta tus KPIs y compártelos con el equipo', p:'Escribe en un documento qué mide cada indicador, cuál es la meta y quién es responsable. Compártelo con todo el equipo en una reunión de 30 minutos para alinear expectativas.', action:'Crear documento de KPIs →'},
+      {num:3, time:'Próximos 45 días', icon:'⏰', h:'Establece una reunión quincenal de datos', p:'Agenda cada dos semanas una sesión de 20 minutos con tu equipo para revisar los indicadores clave. La constancia es lo que transforma datos en hábitos de decisión.', action:'Agendar reunión recurrente →'}
+    ];
+  } else if (pct <= 70) {
+    level = 'Nivel 3 · Proactivo'; title = 'Vas por buen camino con los datos'; color = '#eab308';
+    desc = 'Tienes una base sólida. El siguiente salto es usar análisis predictivo para anticipar tendencias en lugar de solo reportarlas.';
+    tips = [
+      {icon:'🔮',h:'Empieza con predicciones',p:'Usa modelos de regresión simples en Excel o Python para predecir ventas o demanda.'},
+      {icon:'🤖',h:'Explora herramientas de IA',p:'Google Looker Studio, Tableau y Qlik tienen funciones de IA accesibles sin programar.'},
+      {icon:'👥',h:'Forma un equipo de datos',p:'Define roles claros: analista de datos, data steward y champion de analytics en cada área.'},
+      {icon:'🏗️',h:'Construye un data warehouse',p:'Centraliza todos tus datos en BigQuery o AWS Redshift para análisis más poderosos.'}
+    ];
+    steps = [
+      {num:1, time:'Esta semana', icon:'🔮', h:'Crea tu primera proyección de ventas en Excel', p:'Usa la función FORECAST o TENDENCIA de Excel con los datos de los últimos 6 meses. Esto te dará una predicción simple pero poderosa para los próximos 3 meses sin necesitar programar.', action:'Ver tutorial FORECAST →'},
+      {num:2, time:'Este mes', icon:'🤖', h:'Migra un dashboard a Google Looker Studio', p:'Conecta tus datos a Looker Studio (gratis de Google) y activa las sugerencias automáticas de IA. Obtendrás insights que Power BI básico no genera, con funciones predictivas incluidas.', action:'Ir a Looker Studio →'},
+      {num:3, time:'Próximos 60 días', icon:'👥', h:'Designa un "Data Champion" en tu empresa', p:'Elige a la persona más curiosa con los números de tu equipo y asígnale tiempo oficial para aprender análisis de datos. Un solo analista dedicado puede multiplicar el valor de todos tus datos existentes.', action:'Definir rol Data Champion →'}
+    ];
+  } else if (pct <= 87) {
+    level = 'Nivel 4 · Estratégico'; title = 'Eres una empresa data-driven'; color = '#22c55e';
+    desc = 'Los datos son parte central de tu cultura. El siguiente nivel es incorporar IA y machine learning para ventajas competitivas sostenidas.';
+    tips = [
+      {icon:'🧠',h:'Implementa ML en producción',p:'Modelos de predicción de churn, recomendaciones y detección de fraude ya son accesibles.'},
+      {icon:'⚡',h:'Análisis en tiempo real',p:'Considera Apache Kafka o AWS Kinesis para procesar datos en streaming.'},
+      {icon:'🌐',h:'Comparte datos externamente',p:'Explora data partnerships con proveedores o clientes para ampliar tu ventaja analítica.'},
+      {icon:'📡',h:'MLOps y gobierno de modelos',p:'Implementa pipelines de CI/CD para modelos y monitorea su desempeño continuamente.'}
+    ];
+    steps = [
+      {num:1, time:'Esta semana', icon:'🧠', h:'Lanza tu primer modelo de predicción de churn', p:'Usa AutoML de Google Cloud o Azure ML para entrenar un modelo que prediga qué clientes tienen riesgo de irse. Con tus datos históricos actuales ya tienes suficiente para empezar sin un data scientist experto.', action:'Explorar Google AutoML →'},
+      {num:2, time:'Este mes', icon:'⚡', h:'Implementa al menos un pipeline de datos en tiempo real', p:'Conecta una fuente de datos crítica (ventas, inventario o soporte) a un stream en tiempo real con AWS Kinesis o Google Pub/Sub. Ver datos al instante cambia la velocidad de respuesta del negocio.', action:'Ver guía AWS Kinesis →'},
+      {num:3, time:'Próximos 60 días', icon:'📡', h:'Establece un proceso de monitoreo de modelos', p:'Todo modelo se degrada con el tiempo. Crea alertas automáticas que te avisen cuando la precisión de tus modelos caiga por debajo de un umbral. Herramientas como MLflow o Weights & Biases lo hacen simple.', action:'Explorar MLflow →'}
+    ];
+  } else {
+    level = 'Nivel 5 · Optimizado'; title = '¡Eres un referente en analítica! 🏆'; color = '#a855f7';
+    desc = 'Tu empresa está en la cima de la madurez analítica. Los datos son un activo estratégico central. Tu reto: mantener la innovación y democratizar el acceso.';
+    tips = [
+      {icon:'🌟',h:'Lidera el ecosistema',p:'Comparte buenas prácticas con tu industria y posiciónate como referente en analítica.'},
+      {icon:'🔬',h:'Investigación avanzada',p:'Invierte en I+D en IA, computación cuántica y análisis de grafos para mantenerte adelante.'},
+      {icon:'🌍',h:'Democratiza los datos',p:'Implementa self-service analytics para que cualquier colaborador pueda tomar decisiones basadas en datos.'},
+      {icon:'♻️',h:'Ética y gobernanza',p:'Lidera iniciativas de uso ético de datos, privacidad y transparencia algorítmica en tu sector.'}
+    ];
+    steps = [
+      {num:1, time:'Esta semana', icon:'🌍', h:'Lanza un programa de self-service analytics', p:'Habilita a cualquier colaborador para crear sus propios reportes con herramientas como Metabase o Looker. Cuando todos pueden acceder a datos sin depender del equipo técnico, la cultura data-driven se vuelve irreversible.', action:'Explorar Metabase →'},
+      {num:2, time:'Este mes', icon:'♻️', h:'Publica tu política de uso ético de datos', p:'Redacta y comunica internamente los principios de privacidad, transparencia y equidad algorítmica de tu empresa. Ser referente en ética de datos hoy es una ventaja competitiva enorme para atraer talento y clientes.', action:'Ver marco de ética de datos →'},
+      {num:3, time:'Próximos 90 días', icon:'🔬', h:'Inicia un proyecto piloto de IA generativa', p:'Identifica un proceso repetitivo (reportes, atención al cliente, clasificación de datos) y experimenta con LLMs como la API de Claude o GPT-4 para automatizarlo. El potencial de productividad es 10x para empresas ya maduras en datos.', action:'Explorar APIs de IA →'}
+    ];
+  }
+
+  document.getElementById('resultPct').textContent = pct + '%';
+  const circle = document.getElementById('resultCircle');
+  circle.style.background = `conic-gradient(#7c3aed 0%, #3b82f6 ${pct}%, rgba(255,255,255,0.06) ${pct}%)`;
+  document.getElementById('resultBadge').textContent = level;
+  document.getElementById('resultBadge').style.background = color + '22';
+  document.getElementById('resultBadge').style.color = color;
+  document.getElementById('resultBadge').style.border = '1px solid ' + color + '44';
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultDesc').textContent = desc;
+
+  const tipsGrid = document.getElementById('tipsGrid');
+  tipsGrid.innerHTML = tips.map(t => `
+    <div class="tip-card">
+      <div class="tip-icon">${t.icon}</div>
+      <h4>${t.h}</h4>
+      <p>${t.p}</p>
+    </div>
+  `).join('');
+
+  const stepsList = document.getElementById('nextStepsList');
+  stepsList.innerHTML = steps.map(s => `
+    <div class="next-step-item">
+      <div class="step-num-col">
+        <div class="step-num-circle">${s.num}</div>
+      </div>
+      <div class="step-body">
+        <span class="step-timeframe">${s.time}</span>
+        <h4>${s.icon} ${s.h}</h4>
+        <p>${s.p}</p>
+        <span class="step-action">✦ ${s.action}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function resetSurvey() {
+  answers.fill(0);
+  currentQ = 0;
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('questionsArea').style.display = 'block';
+  document.getElementById('qNav').style.display = 'flex';
+  document.querySelector('.progress-bar-wrap').style.display = 'block';
+  showQ(0);
+}
+
+/* KEYBOARD NAV */
+document.addEventListener('keydown', e => {
+  if (document.getElementById('results').style.display === 'block') return;
+  if (e.key === 'ArrowRight' || e.key === 'Enter') nextQ();
+  if (e.key === 'ArrowLeft') prevQ();
+  if (['1','2','3','4'].includes(e.key)) {
+    const block = document.querySelector(`[data-q="${currentQ}"]`);
+    const btn = block.querySelectorAll('.option-btn')[parseInt(e.key)-1];
+    if (btn) selectOption(btn, currentQ, parseInt(e.key));
+  }
+});
+</script>
+</body>
+</html>
